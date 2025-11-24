@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能基因功能解读器</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <!-- 高级背景粒子效果 -->
+    <div class="particles-background">
+        <canvas id="particlesCanvas"></canvas>
+    </div>
+    
+    <div class="container">
+        <header>
+            <div class="header-decoration">
+                <div class="decoration-circle circle-1"></div>
+                <div class="decoration-circle circle-2"></div>
+                <div class="decoration-circle circle-3"></div>
+            </div>
+            <div class="header-content">
+                <div class="header-title-wrapper">
+                    <h1>🧬 智能基因功能解读器</h1>
+                    <div class="title-underline"></div>
+                </div>
+                <p class="subtitle">基于BLAST、LLM和KEGG/GO的智能基因序列分析平台</p>
+                <div class="header-features">
+                    <span class="feature-badge">✨ 数据可视化</span>
+                    <span class="feature-badge">🔬 功能域识别</span>
+                    <span class="feature-badge">🛤️ 通路分析</span>
+                    <span class="feature-badge">📊 智能报告</span>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <!-- 功能特性展示 -->
+            <section class="features-showcase">
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🧬</div>
+                        <h3>智能序列分析</h3>
+                        <p>支持DNA、RNA和蛋白质序列的自动识别与深度分析</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔍</div>
+                        <h3>BLAST比对</h3>
+                        <p>与NCBI数据库实时比对，快速找到相似序列和功能注释</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🧩</div>
+                        <h3>功能域识别</h3>
+                        <p>自动识别蛋白质功能域和结构域，可视化展示位置分布</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🛤️</div>
+                        <h3>通路分析</h3>
+                        <p>KEGG通路和GO注释富集分析，揭示生物学功能</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 使用提示 -->
+            <section class="tips-section">
+                <div class="tip-card">
+                    <div class="tip-icon">💡</div>
+                    <div class="tip-content">
+                        <h4>使用提示</h4>
+                        <p>上传FASTA格式文件后，系统将自动进行序列分析、BLAST比对、功能域识别和通路分析，并生成详细的智能报告。</p>
+                    </div>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">⚡</div>
+                    <div class="tip-content">
+                        <h4>快速开始</h4>
+                        <p>支持拖拽上传，支持多种FASTA格式（.fasta, .fa, .fas, .fna, .faa等），文件大小限制10MB。</p>
+                    </div>
+                </div>
+                <div class="tip-card">
+                    <div class="tip-icon">🎯</div>
+                    <div class="tip-content">
+                        <h4>分析功能</h4>
+                        <p>提供序列基本信息、BLAST比对结果、功能域识别、KEGG/GO通路分析和AI生成的智能解读报告。</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 文件上传区域 -->
+            <section class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-content">
+                        <div class="upload-icon-wrapper">
+                            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <div class="upload-icon-glow"></div>
+                        </div>
+                        <h2>上传FASTA文件</h2>
+                        <p class="upload-description">拖拽文件到此处，或点击选择文件</p>
+                        <p class="file-hint">支持格式: .fasta, .fa, .fas, .fna, .faa 等</p>
+                        <input type="file" id="fileInput" accept=".fasta,.fa,.fas,.fna,.ffn,.faa,.frn" hidden>
+                        <button class="btn-primary" id="selectFileBtn" type="button">
+                            <span class="btn-icon">📁</span>
+                            <span>选择文件</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 加载状态 -->
+            <section class="loading-section" id="loadingSection" style="display: none;">
+                <div class="loading-content">
+                    <div class="spinner"></div>
+                    <h3>正在分析中...</h3>
+                    <p id="loadingText">正在解析序列，请稍候...</p>
+                    <div class="progress-steps">
+                        <div class="step" id="step1">
+                            <span class="step-icon">○</span>
+                            <span class="step-text">解析序列</span>
+                        </div>
+                        <div class="step" id="step2">
+                            <span class="step-icon">○</span>
+                            <span class="step-text">分析序列基本信息</span>
+                        </div>
+                        <div class="step" id="step3">
+                            <span class="step-icon">○</span>
+                            <span class="step-text">BLAST比对</span>
+                        </div>
+                        <div class="step" id="step4">
+                            <span class="step-icon">○</span>
+                            <span class="step-text">功能域识别</span>
+                        </div>
+                        <div class="step" id="step5">
+                            <span class="step-icon">○</span>
+                            <span class="step-text">通路分析</span>
+                        </div>
+                        <div class="step" id="step6">
+                            <span class="step-icon">○</span>
+                            <span class="step-text">生成报告</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 分析统计面板 -->
+            <section class="stats-panel" id="statsPanel" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-value" id="statSequenceLength">-</div>
+                        <div class="stat-label">序列长度</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-value" id="statBlastHits">-</div>
+                        <div class="stat-label">BLAST匹配</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🧩</div>
+                        <div class="stat-value" id="statDomains">-</div>
+                        <div class="stat-label">功能域</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🛤️</div>
+                        <div class="stat-value" id="statPathways">-</div>
+                        <div class="stat-label">通路数量</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 结果显示区域 -->
+            <section class="result-section" id="resultSection" style="display: none;">
+                <div class="result-header">
+                    <h2>📊 分析结果</h2>
+                    <div class="result-actions">
+                        <button class="btn-secondary" onclick="copyResult()">
+                            <span class="btn-icon">📋</span>
+                            <span>复制报告</span>
+                        </button>
+                        <div class="export-menu-wrapper">
+                            <button class="btn-secondary" onclick="toggleExportMenu()" id="exportBtn">
+                                <span class="btn-icon">💾</span>
+                                <span>导出报告</span>
+                                <span class="dropdown-arrow">▼</span>
+                            </button>
+                            <div id="exportMenu" class="export-menu">
+                                <button class="export-option" onclick="exportReport('html')">
+                                    <span class="export-icon">📄</span>
+                                    <span>导出为 HTML</span>
+                                </button>
+                                <button class="export-option" onclick="exportReport('txt')">
+                                    <span class="export-icon">📝</span>
+                                    <span>导出为 TXT</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 序列信息卡片 -->
+                <div class="card">
+                    <h3>📋 序列基本信息</h3>
+                    <div class="info-grid" id="sequenceInfo">
+                        <!-- 动态填充 -->
+                    </div>
+                    <!-- 数据可视化图表 -->
+                    <div id="visualizationContainer" style="margin-top: 20px;">
+                        <!-- 动态填充图表 -->
+                    </div>
+                </div>
+
+                <!-- 功能域识别卡片 -->
+                <div class="card" id="domainCard" style="display: none;">
+                    <h3>🧩 功能域识别结果</h3>
+                    <div id="domainResult">
+                        <!-- 动态填充 -->
+                    </div>
+                </div>
+
+                <!-- 通路分析卡片 -->
+                <div class="card" id="pathwayCard" style="display: none;">
+                    <h3>🛤️ 通路富集分析</h3>
+                    <div id="pathwayResult">
+                        <!-- 动态填充 -->
+                    </div>
+                </div>
+
+                <!-- BLAST结果卡片 -->
+                <div class="card" id="blastCard">
+                    <h3>🔍 BLAST比对结果</h3>
+                    <div id="blastResult">
+                        <!-- 动态填充 -->
+                    </div>
+                </div>
+
+                <!-- LLM报告卡片 -->
+                <div class="card">
+                    <h3>📊 智能分析报告</h3>
+                    <div class="report-content" id="llmReport">
+                        <!-- 动态填充 -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 错误提示 -->
+            <section class="error-section" id="errorSection" style="display: none;">
+                <div class="error-content">
+                    <span class="error-icon">⚠️</span>
+                    <h3>分析失败</h3>
+                    <p id="errorMessage"></p>
+                    <button class="btn-primary" onclick="resetForm()">重新上传</button>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <div class="footer-content">
+                <div class="footer-main">
+                    <h4>智能基因功能解读器</h4>
+                    <p>基于 FastAPI + BioPython + LLM + KEGG + GO</p>
+                    <div class="footer-tech">
+                        <span class="tech-badge">FastAPI</span>
+                        <span class="tech-badge">BioPython</span>
+                        <span class="tech-badge">LLM</span>
+                        <span class="tech-badge">KEGG</span>
+                        <span class="tech-badge">GO</span>
+                    </div>
+                </div>
+                <div class="footer-features">
+                    <h4>核心功能</h4>
+                    <ul>
+                        <li>✨ 数据可视化</li>
+                        <li>🔬 功能域识别</li>
+                        <li>🛤️ 通路富集分析</li>
+                        <li>📊 智能报告生成</li>
+                    </ul>
+                </div>
+                <div class="footer-info">
+                    <h4>版本信息</h4>
+                    <p>v2.0.0</p>
+                    <p class="footer-note">专业的基因序列分析平台</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2024 智能基因功能解读器 | 为科研工作者提供强大的序列分析工具</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
